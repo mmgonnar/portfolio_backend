@@ -1,5 +1,6 @@
 """POST /api/v1/send-brief: camino feliz multi-feature y bugs conocidos de 0.9."""
 
+import pytest
 import resend
 
 from app.models.brief import BriefSubmission
@@ -101,3 +102,33 @@ def test_brief_submission_keeps_currency():
     # al model_dump que alimenta el PDF y el correo.
     assert BriefSubmission(currency="MXN").model_dump()["currency"] == "MXN"
     assert BriefSubmission().model_dump()["currency"] == "USD"
+
+
+# ─── Bandas de presupuesto ────────────────────────────────────────────────────
+# El router traduce la clave rN a la etiqueta que se guarda en la fila y en
+# full_data. Son cinco bandas por moneda desde la 1.2; aqui se fijan los dos
+# extremos (r1, r5) y la banda que antes era demasiado ancha (r2).
+BUDGET_LABELS = [
+    ("MXN", "r1", "Menos de $12,000 MXN"),
+    ("MXN", "r2", "$12,000 - $25,000 MXN"),
+    ("MXN", "r5", "$80,000+ MXN"),
+    ("USD", "r1", "Menos de $1,000 USD"),
+    ("USD", "r2", "$1,000 - $2,000 USD"),
+    ("USD", "r5", "$6,000+ USD"),
+]
+
+
+@pytest.mark.parametrize("currency,budget_key,expected_label", BUDGET_LABELS)
+def test_brief_saves_the_budget_label_for_the_band(
+    client, fake_supabase, currency, budget_key, expected_label
+):
+    response = client.post(
+        "/api/v1/send-brief",
+        data=valid_brief_form(currency=currency, budget=budget_key),
+    )
+    assert response.status_code == 200
+
+    row = fake_supabase.inserts["design_briefs"][0]
+    assert row["currency"] == currency
+    assert row["budget"] == expected_label
+    assert row["full_data"]["budget"] == expected_label
