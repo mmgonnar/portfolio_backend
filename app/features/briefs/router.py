@@ -104,16 +104,18 @@ async def handle_brief(
         # Mismas bandas que features/brief/utils/scope.ts en el frontend.
         budget_ranges = {
             "USD": {
-                "r1": "Menos de $1,200 USD",
-                "r2": "$1,200 - $3,000 USD",
-                "r3": "$3,000 - $6,000 USD",
-                "r4": "$6,000+ USD",
+                "r1": "Menos de $1,000 USD",
+                "r2": "$1,000 - $2,000 USD",
+                "r3": "$2,000 - $3,000 USD",
+                "r4": "$3,000 - $6,000 USD",
+                "r5": "$6,000+ USD",
             },
             "MXN": {
-                "r1": "Menos de $15,000 MXN",
-                "r2": "$15,000 - $40,000 MXN",
-                "r3": "$40,000 - $80,000 MXN",
-                "r4": "$80,000+ MXN",
+                "r1": "Menos de $12,000 MXN",
+                "r2": "$12,000 - $25,000 MXN",
+                "r3": "$25,000 - $40,000 MXN",
+                "r4": "$40,000 - $80,000 MXN",
+                "r5": "$80,000+ MXN",
             },
         }
         budget_display = budget_ranges.get(currency_value, {}).get(budget_value, budget_value) or budget_value
